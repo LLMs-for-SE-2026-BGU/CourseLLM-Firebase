@@ -49,6 +49,13 @@ next-env.d.ts
 # firebase
 firebase-debug.log
 firestore-debug.log
+.firebase/
+ui-debug.log
+pubsub-debug.log
+database-debug.log
+
+# secrets (service account keys, etc.)
+/secrets/
 
 # dataconnect
 dataconnect/.dataconnect
