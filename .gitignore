@@ -63,6 +63,7 @@ firestore-debug.log
 firebase.json
 firestore.rules
 firestore.indexes.json
+firebaserc
 
 # IDE and editor files
 .vscode/
@@ -73,6 +74,13 @@ firestore.indexes.json
 *.sln
 *.sw?
 *.code-workspace
+
+# AI Coding Assistants
+.cursor/
+.gemini/
+.github/
+openspec/
+AGENTS.md
 
 # OS files
 .DS_Store
@@ -89,11 +97,16 @@ Desktop.ini
 *.temp
 *.cache
 .cache/
+__pycache__/
+__pycache__
+
 
 # uploads and user-generated content (if any)
 uploads/
 public/uploads/
 *.upload
+
+
 
 # package manager lock files (optional - uncomment if you want to ignore)
 # package-lock.json
