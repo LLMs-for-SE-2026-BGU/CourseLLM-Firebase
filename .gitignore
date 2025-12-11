@@ -9,6 +9,7 @@
 !.yarn/plugins
 !.yarn/releases
 !.yarn/versions
+package-lock.json
 
 # testing
 /coverage
@@ -44,6 +45,7 @@ yarn-debug.log*
 yarn-error.log*
 .pnpm-debug.log*
 lerna-debug.log*
+*.log
 
 # vercel
 .vercel
@@ -112,3 +114,8 @@ public/uploads/
 # package-lock.json
 # yarn.lock
 # pnpm-lock.yaml
+
+# dataconnect
+dataconnect/.dataconnect
+src/dataconnect-generated/
+src/dataconnect-admin-generated/
