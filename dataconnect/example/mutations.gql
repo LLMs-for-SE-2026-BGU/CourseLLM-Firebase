@@ -1,33 +1,59 @@
-# Example mutations for a simple movie app
-
-# Create a movie based on user input
-mutation CreateMovie($title: String!, $genre: String!, $imageUrl: String!)
-@auth(level: USER_EMAIL_VERIFIED, insecureReason: "Any email verified users can create a new movie.") {
-  movie_insert(data: { title: $title, genre: $genre, imageUrl: $imageUrl })
+# User Mutations
+mutation InsertUser($username: String) @auth(level: PUBLIC) {
+  user_insert(data: {username: $username})
 }
 
-# Upsert (update or insert) a user's username based on their auth.uid
-mutation UpsertUser($username: String!) @auth(level: USER) {
-  # The "auth.uid" server value ensures that users can only register their own user.
-  user_upsert(data: { id_expr: "auth.uid", username: $username })
+mutation UpdateUser($id: String!, $username: String) @auth(level: PUBLIC) {
+  user_update(key: {id: $id}, data: {username: $username})
 }
 
-# Add a review for a movie
-mutation AddReview($movieId: UUID!, $rating: Int!, $reviewText: String!)
-@auth(level: USER) {
-  review_upsert(
-    data: {
-      userId_expr: "auth.uid"
-      movieId: $movieId
-      rating: $rating
-      reviewText: $reviewText
-      # reviewDate defaults to today in the schema. No need to set it manually.
-    }
-  )
+mutation DeleteUser($id: String!) @auth(level: PUBLIC) {
+  user_delete(key: {id: $id})
 }
 
-# Logged in user can delete their review for a movie
-mutation DeleteReview($movieId: UUID!) @auth(level: USER) {
-  # The "auth.uid" server value ensures that users can only delete their own reviews.
-  review_delete(key: { userId_expr: "auth.uid", movieId: $movieId })
+# Course Mutations
+mutation InsertCourse($id: String!, $title: String!, $description: String) @auth(level: PUBLIC) {
+  course_insert(data: {id: $id, title: $title, description: $description})
+}
+
+mutation UpdateCourse($id: String!, $title: String, $description: String) @auth(level: PUBLIC) {
+  course_update(key: {id: $id}, data: {title: $title, description: $description})
+}
+
+mutation UpsertCourse($id: String!, $title: String!, $description: String) @auth(level: PUBLIC) {
+  course_upsert(data: {id: $id, title: $title, description: $description})
+}
+
+mutation DeleteCourse($id: String!) @auth(level: PUBLIC) {
+  course_delete(key: {id: $id})
+}
+
+# SourceDocument Mutations
+mutation CreateSourceDocument($courseId: String!, $fileName: String!, $mimeType: String!, $size: Int, $storagePath: String!) @auth(level: PUBLIC) {
+  sourceDocument_insert(data: {
+    course: {id: $courseId},
+    fileName: $fileName,
+    mimeType: $mimeType,
+    size: $size,
+    storagePath: $storagePath,
+    status: UPLOADING
+  })
+}
+
+mutation UpdateSourceDocument($id: String!, $fileName: String, $mimeType: String, $size: Int, $storagePath: String, $status: DocumentStatus) @auth(level: PUBLIC) {
+  sourceDocument_update(key: {id: $id}, data: {
+    fileName: $fileName,
+    mimeType: $mimeType,
+    size: $size,
+    storagePath: $storagePath,
+    status: $status
+  })
+}
+
+mutation UpdateDocumentStatus($id: String!, $status: DocumentStatus!, $storagePath: String) @auth(level: PUBLIC) {
+  sourceDocument_update(key: {id: $id}, data: {status: $status, storagePath: $storagePath})
+}
+
+mutation DeleteSourceDocument($id: String!) @auth(level: PUBLIC) {
+  sourceDocument_delete(key: {id: $id})
 }

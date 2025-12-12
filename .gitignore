@@ -19,7 +19,9 @@ package-lock.json
 *.spec.js
 *.spec.ts
 *.spec.tsx
-
+test-results/
+playwright-report/
+!/tests/dataconnect.spec.ts
 # next.js
 /.next/
 /out/
@@ -65,6 +67,7 @@ firestore-debug.log
 firebase.json
 firestore.rules
 firestore.indexes.json
+.firebaserc
 firebaserc
 
 # IDE and editor files
@@ -81,8 +84,12 @@ firebaserc
 .cursor/
 .gemini/
 .github/
+.venv/
+.clinerules/
 openspec/
 AGENTS.md
+GEMINI.md
+
 
 # OS files
 .DS_Store
@@ -111,11 +118,14 @@ public/uploads/
 
 
 # package manager lock files (optional - uncomment if you want to ignore)
-# package-lock.json
-# yarn.lock
-# pnpm-lock.yaml
+package-lock.json
+yarn.lock
+pnpm-lock.yaml
 
 # dataconnect
 dataconnect/.dataconnect
 src/dataconnect-generated/
 src/dataconnect-admin-generated/
+
+
+
