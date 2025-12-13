@@ -17,11 +17,11 @@ package-lock.json
 *.test.ts
 *.test.tsx
 *.spec.js
-*.spec.ts
+# *.spec.ts
 *.spec.tsx
 test-results/
 playwright-report/
-!/tests/dataconnect.spec.ts
+
 # next.js
 /.next/
 /out/

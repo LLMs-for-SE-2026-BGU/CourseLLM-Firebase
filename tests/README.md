@@ -86,6 +86,33 @@ The tests automatically:
 - Use the Storage and Auth emulators.
 - Clean up test files after each test (via emulator cleanup).
 
+## Functions Triggers Tests
+
+The Functions Triggers tests verify the behavior of Firebase Cloud Functions that respond to Storage events. These tests ensure that background functions are correctly triggered and execute their intended logic.
+
+### Running Functions Triggers Tests with Emulator
+
+1.  **Start the Firebase Storage, Auth, and Functions Emulators**:
+    ```bash
+    firebase emulators:start --only storage,auth,functions
+    ```
+    The Storage emulator should be running on port 9199, Auth on port 9099, and Functions on port 5001 (or as configured). Additionally, a mock HTTP server on port 8000 is used by one of the tests.
+
+2.  **Run functions trigger tests**:
+    ```bash
+    npm run test:functions
+    ```
+
+### What the Functions Triggers Tests Do
+
+The functions trigger tests verify:
+-   **`onFileUpload`**: When a file is uploaded to the `/courses/{courseId}/materials/` path, a Cloud Function is triggered. This function should then send a POST request to a file conversion service (mocked in the test).
+-   **`onFileDeleted`**: When a file (e.g., `document.pdf`) is deleted from the `/courses/{courseId}/materials/` path, a Cloud Function is triggered. This function should automatically delete any corresponding `.md` file (e.g., `document.md`) in the same location.
+
+The tests automatically:
+-   Use the Storage, Auth, and Functions emulators.
+-   Include cleanup logic to remove any files created during the test execution, ensuring test isolation and a clean state after each run.
+
 ## Run a specific test file:
 ```bash
 npx playwright test --config=tests/playwright.config.ts dataconnect.spec.ts
