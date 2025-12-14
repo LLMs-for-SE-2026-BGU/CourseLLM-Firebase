@@ -13,23 +13,40 @@ package-lock.json
 
 # testing
 /coverage
+*.test.js
+*.test.ts
+*.test.tsx
+*.spec.js
+# *.spec.ts
+*.spec.tsx
+test-results/
+playwright-report/
 
 # next.js
 /.next/
 /out/
+.next
+out
 
 # production
 /build
+dist
 
 # misc
 .DS_Store
 *.pem
+*.log
+*.swp
+*.swo
+*~
+Thumbs.db
 
 # debug
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
 .pnpm-debug.log*
+lerna-debug.log*
 *.log
 
 # vercel
@@ -39,18 +56,76 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 
+# genkit
 .genkit/*
-.env
-.env.local
-.env.*.local
 .env*
-!.env.local.example
 
 # firebase
 firebase-debug.log
 firestore-debug.log
+.firebase/
+firebase.json
+firestore.rules
+firestore.indexes.json
+.firebaserc
+firebaserc
+
+# IDE and editor files
+.vscode/
+.idea/
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+*.code-workspace
+
+# AI Coding Assistants
+.cursor/
+.gemini/
+.github/
+.venv/
+.clinerules/
+openspec/
+AGENTS.md
+GEMINI.md
+
+
+# OS files
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+Desktop.ini
+
+# temporary files
+*.tmp
+*.temp
+*.cache
+.cache/
+__pycache__/
+__pycache__
+
+
+# uploads and user-generated content (if any)
+uploads/
+public/uploads/
+*.upload
+
+
+
+# package manager lock files (optional - uncomment if you want to ignore)
+package-lock.json
+yarn.lock
+pnpm-lock.yaml
 
 # dataconnect
 dataconnect/.dataconnect
 src/dataconnect-generated/
 src/dataconnect-admin-generated/
+
+
+

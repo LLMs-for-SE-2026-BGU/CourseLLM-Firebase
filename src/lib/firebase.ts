@@ -1,6 +1,9 @@
 import { initializeApp } from "firebase/app";
-import { getAuth, GoogleAuthProvider } from "firebase/auth";
-import { getFirestore, enableIndexedDbPersistence } from "firebase/firestore";
+import { getAuth, GoogleAuthProvider, connectAuthEmulator } from "firebase/auth";
+import { getFirestore, enableIndexedDbPersistence, connectFirestoreEmulator } from "firebase/firestore";
+import { getStorage, connectStorageEmulator } from "firebase/storage";
+import { getDataConnect, connectDataConnectEmulator } from "firebase/data-connect";
+import { connectorConfig } from "@dataconnect/generated";
 
 const firebaseConfig = {
   apiKey: process.env.NEXT_PUBLIC_FIREBASE_API_KEY,
@@ -15,6 +18,21 @@ const app = initializeApp(firebaseConfig);
 
 export const auth = getAuth(app);
 export const db = getFirestore(app);
+export const storage = getStorage(app);
+export const dataConnect = getDataConnect(connectorConfig);
+
+if (process.env.NODE_ENV === "development") {
+  try {
+    connectAuthEmulator(auth, "http://127.0.0.1:9099");
+    connectFirestoreEmulator(db, "127.0.0.1", 8080);
+    connectStorageEmulator(storage, "127.0.0.1", 9199);
+    connectDataConnectEmulator(dataConnect, "127.0.0.1", 9399);
+    console.log("Connected to Firebase Emulators");
+  } catch (e) {
+    // Ignore errors if already connected (e.g. during hot reload)
+    // console.warn("Emulator connection error:", e);
+  }
+}
 
 // Enable offline persistence so reads can be served from cache when offline.
 // This is a best-effort call: it will fail in some environments (e.g. Safari private mode)
