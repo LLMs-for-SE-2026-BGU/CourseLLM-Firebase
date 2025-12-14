@@ -11,6 +11,13 @@ import {setGlobalOptions} from "firebase-functions";
 import * as logger from "firebase-functions/logger";
 import {onObjectFinalized, onObjectDeleted} from "firebase-functions/v2/storage";
 import * as admin from "firebase-admin";
+import { getDataConnect } from 'firebase-admin/data-connect';
+import { 
+  getSourceDocumentByStoragePath, 
+  updateDocumentStatus, 
+  DocumentStatus,
+  connectorConfig
+} from '@dataconnect/admin-generated';
 
 admin.initializeApp();
 
@@ -37,10 +44,50 @@ const FILE_CONVERSION_SERVICE_BASE_URL =
 
 import { StorageEvent } from 'firebase-functions/v2/storage';
 
+/**
+ * Helper to parse courseId and fileName from storage path.
+ * Expected format: courses/{courseId}/materials/{fileName}.{ext}
+ */
+function parseStoragePath(filePath: string): { courseId: string, fileName: string, fileExtension: string } | null {
+  const pathRegex = /^courses\/([^\/]+)\/materials\/([^\/]+)\.([a-zA-Z0-9]+)$/;
+  const match = filePath.match(pathRegex);
+  if (match) {
+    return {
+      courseId: match[1],
+      fileName: match[2],
+      fileExtension: match[3]
+    };
+  }
+  return null;
+}
+
+/**
+ * Helper to update document status in Data Connect.
+ */
+async function updateDocumentStatusToUploaded(dataConnect: any, filePath: string) {
+    try {
+        const result = await getSourceDocumentByStoragePath(dataConnect, { storagePath: filePath });
+        if (result.data.sourceDocuments.length > 0) {
+            const doc = result.data.sourceDocuments[0];
+            await updateDocumentStatus(dataConnect, {
+                id: doc.id,
+                status: DocumentStatus.UPLOADED,
+                storagePath: filePath
+            });
+            logger.info(`Updated document status to UPLOADED for ${doc.id}`);
+        } else {
+             logger.warn(`No SourceDocument found for path: ${filePath}`);
+        }
+    } catch (dcError) {
+        logger.error("Error updating Data Connect status:", dcError);
+    }
+}
+
 // Triggered when ANY file is finalized (uploaded/created) in the default bucket.
 export const onFileUpload = onObjectFinalized(
-  { bucket: "coursellm-firebase.appspot.com" },
+  { bucket: "cs-chatbots.firebasestorage.app" },
   async (event: StorageEvent) => {
+    logger.info("onFileUpload function triggered.", { event }); // Added for debugging
     const filePath = event.data?.name;
     const bucketName = event.data?.bucket;
 
@@ -49,30 +96,24 @@ export const onFileUpload = onObjectFinalized(
       return;
     }
 
-    // --- Manual Path Filtering ---
-    const pathRegex = /^courses\/([^\/]+)\/materials\/([^\/]+)\.([a-zA-Z0-9]+)$/;
+    const dataConnect = getDataConnect(connectorConfig);
 
-    // implement path filtering in V2: Check the path inside the handler.
-    if (!pathRegex.test(filePath)) {
+    // Parse and validate path
+    const pathInfo = parseStoragePath(filePath);
+    if (!pathInfo) {
       console.log(`File path ${filePath} does not match the desired pattern. Skipping.`);
       return;
     }
 
-    // Extract parameters using regex capture groups
-    const match = filePath.match(pathRegex);
-    if (match) {
-      const courseId = match[1];
-      const fileName = match[2];
-      const fileExtension = match[3];
-      console.log(`Processing file: ${fileName}.${fileExtension} for course: ${courseId}`);
-    } else {
-      console.log("File path does not match expected format for parameter extraction.");
-      return;
-    }
+    const { courseId, fileName, fileExtension } = pathInfo;
+    console.log(`Processing file: ${fileName}.${fileExtension} for course: ${courseId}`);
 
     // Construct the Google Cloud Storage path (gs://bucket/path/to/file)
     const gcsPath = `gs://${bucketName}/${filePath}`;
     logger.info(`File uploaded: ${gcsPath}`);
+
+    // Update Document Status in Data Connect
+    await updateDocumentStatusToUploaded(dataConnect, filePath);
 
     // Endpoint for enqueuing files for conversion
     const ingestEndpoint = `${FILE_CONVERSION_SERVICE_BASE_URL}/convert`;
@@ -116,13 +157,18 @@ export const onFileUpload = onObjectFinalized(
 // Triggered when a file is deleted.
 // Checks if the deleted file has a corresponding .md file and deletes it.
 export const onFileDeleted = onObjectDeleted(
-  { bucket: "coursellm-firebase.appspot.com" },
+  { bucket: "cs-chatbots.firebasestorage.app" },
   async (event: StorageEvent) => {
     const filePath = event.data?.name;
     const bucketName = event.data?.bucket;
 
     if (!filePath || !bucketName) {
       console.log("No file path or bucket found.");
+      return;
+    }
+
+    // Validate if this is a course material file
+    if (!parseStoragePath(filePath)) {
       return;
     }
 

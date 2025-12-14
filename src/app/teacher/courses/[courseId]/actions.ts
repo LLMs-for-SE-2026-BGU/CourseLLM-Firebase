@@ -1,32 +1,57 @@
 'use server';
 
 import type { Material } from '@/lib/types';
+import { dataConnect } from '@/lib/firebase';
+import { createSourceDocument, deleteSourceDocument, upsertCourse, listCourseDocuments, DocumentStatus } from '@dataconnect/generated';
 
 /**
- * Server action to handle file upload
- * In production, this would upload to Firebase Storage and extract content
+ * Server action to create a material record in Data Connect
+ * This is called after the file has been uploaded to Firebase Storage
  */
-export async function uploadMaterial(
-  formData: FormData
+export async function createMaterialRecord(
+  courseId: string,
+  courseTitle: string,
+  courseDescription: string,
+  fileName: string,
+  mimeType: string,
+  size: number,
+  storagePath: string
 ): Promise<{ success: boolean; material?: Material; error?: string }> {
+  console.log('Server Action: createMaterialRecord called with:', { courseId, fileName, mimeType, size, storagePath });
   try {
-    const courseId = formData.get('courseId') as string;
-    const file = formData.get('file') as File;
-    
-    if (!file) {
-      return {
-        success: false,
-        error: 'No file provided.',
-      };
+    // Ensure the course exists in Data Connect
+    await upsertCourse(dataConnect, {
+      id: courseId,
+      title: courseTitle,
+      description: courseDescription,
+    });
+
+    // Create SourceDocument in Data Connect
+    const result = await createSourceDocument(dataConnect, {
+      courseId,
+      fileName,
+      mimeType,
+      size,
+      storagePath,
+    });
+    console.log('Server Action: createSourceDocument result:', result);
+
+    const docData = result.data.sourceDocument_insert;
+
+    if (!docData) {
+        console.error('Server Action: No docData returned');
+        return {
+            success: false,
+            error: 'Failed to create document record.'
+        }
     }
 
-    const fileName = file.name;
-    
-    // Validate file type
+    // Map file extension/mime to material type
     const fileExtension = fileName.split('.').pop()?.toLowerCase();
     const validExtensions = ['pdf', 'ppt', 'pptx', 'doc', 'docx', 'md', 'txt'];
     
     if (!fileExtension || !validExtensions.includes(fileExtension)) {
+      console.warn('Server Action: Invalid file extension:', fileExtension);
       return {
         success: false,
         error: 'Invalid file type. Please upload PDF, PPT, DOC, or MD files.',
@@ -35,14 +60,13 @@ export async function uploadMaterial(
 
     // Validate file size (max 10MB)
     const maxSize = 10 * 1024 * 1024; // 10MB
-    if (file.size > maxSize) {
+    if (size > maxSize) {
+      console.warn('Server Action: File too large:', size);
       return {
         success: false,
         error: 'File size exceeds 10MB limit.',
       };
     }
-
-    // Map file extension to material type
     const typeMap: Record<string, Material['type']> = {
       'pdf': 'PDF',
       'ppt': 'PPT',
@@ -52,46 +76,28 @@ export async function uploadMaterial(
       'md': 'MD',
       'txt': 'MD',
     };
-
-    const materialType = typeMap[fileExtension] || 'PDF';
-
-    // Read file content (for text-based files)
-    // In production, you'd extract text from PDFs/DOCs using a library
-    let content = '';
-    if (fileExtension === 'md' || fileExtension === 'txt') {
-      const arrayBuffer = await file.arrayBuffer();
-      const buffer = Buffer.from(arrayBuffer);
-      const text = buffer.toString('utf-8');
-      content = text.substring(0, 1000); // Limit preview content
-    } else {
-      content = `Content from ${fileName}. In production, this would be extracted from the file.`;
-    }
-
-    // Generate a unique ID for the material
-    const materialId = `mat-${Date.now()}-${Math.random().toString(36).substring(7)}`;
+    const materialType = typeMap[fileExtension || ''] || 'PDF';
 
     // Create material object
     const material: Material = {
-      id: materialId,
+      id: docData.id, 
       title: fileName.replace(/\.[^/.]+$/, ''), // Remove extension
       type: materialType,
-      content: content,
+      content: '', // Content is processed asynchronously
+      storagePath: storagePath,
+      status: 'UPLOADING',
     };
 
-    // TODO: In production, upload file to Firebase Storage here
-    // const storageRef = ref(storage, `courses/${courseId}/materials/${materialId}`);
-    // await uploadBytes(storageRef, file);
-    // const downloadUrl = await getDownloadURL(storageRef);
-
+    console.log('Server Action: success', material);
     return {
       success: true,
       material,
     };
   } catch (error) {
-    console.error('Error uploading material:', error);
+    console.error('Error creating material record:', error);
     return {
       success: false,
-      error: 'Failed to upload file. Please try again.',
+      error: 'Failed to create material record. Please try again.',
     };
   }
 }
@@ -100,13 +106,11 @@ export async function uploadMaterial(
  * Server action to delete a material
  */
 export async function deleteMaterial(
-  courseId: string,
+  courseId: string, // Kept for signature compatibility, though not strictly needed for deleteSourceDocument
   materialId: string
 ): Promise<{ success: boolean; error?: string }> {
   try {
-    // TODO: In production, delete from Firebase Storage and Firestore
-    // const storageRef = ref(storage, `courses/${courseId}/materials/${materialId}`);
-    // await deleteObject(storageRef);
+    await deleteSourceDocument(dataConnect, { id: materialId });
     
     return {
       success: true,
@@ -120,5 +124,21 @@ export async function deleteMaterial(
   }
 }
 
-
-
+/**
+ * Server action to fetch documents for a course
+ */
+export async function getCourseDocuments(courseId: string): Promise<{ success: boolean; documents?: any[]; error?: string }> {
+  try {
+    const response = await listCourseDocuments(dataConnect, { courseId });
+    return {
+      success: true,
+      documents: response.data.sourceDocuments,
+    };
+  } catch (error) {
+    console.error('Error fetching course documents:', error);
+    return {
+      success: false,
+      error: 'Failed to fetch course documents.',
+    };
+  }
+}

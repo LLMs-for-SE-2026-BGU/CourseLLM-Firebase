@@ -75,3 +75,10 @@ query GetSourceDocument($id: String!) @auth(level: PUBLIC) {
     }
   }
 }
+
+query GetSourceDocumentByStoragePath($storagePath: String!) @auth(level: PUBLIC) {
+  sourceDocuments(where: {storagePath: {eq: $storagePath}}) {
+    id
+    status
+  }
+}

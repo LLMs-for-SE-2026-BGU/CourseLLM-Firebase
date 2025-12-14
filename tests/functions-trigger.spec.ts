@@ -8,9 +8,9 @@ import { time } from 'console';
 
 const firebaseConfig = {
   apiKey: "test-api-key",
-  projectId: "coursellm-firebase",
+  projectId: "cs-chatbots",
   appId: "test-app-id",
-  storageBucket: "coursellm-firebase.appspot.com",
+  storageBucket: "cs-chatbots.firebasestorage.app",
 };
 
 test.describe('Firebase Functions Triggers', () => {
