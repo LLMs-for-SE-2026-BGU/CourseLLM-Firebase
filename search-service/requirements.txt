@@ -1,0 +1,9 @@
+fastapi
+uvicorn[standard]
+bm25s
+PyStemmer
+pytest
+httpx
+firebase-admin
+pydantic-settings
+psutil
