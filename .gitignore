@@ -9,7 +9,12 @@
 !.yarn/plugins
 !.yarn/releases
 !.yarn/versions
+test-results/*
+*.last-run.json
+playwright-report/
+
 package-lock.json
+
 
 # testing
 /coverage
@@ -49,6 +54,11 @@ next-env.d.ts
 # firebase
 firebase-debug.log
 firestore-debug.log
+firebase-data/
+ui-debug.log
+
+test-results/.last-run.json
+playwright-report/
 
 # dataconnect
 dataconnect/.dataconnect
