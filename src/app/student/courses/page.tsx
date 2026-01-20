@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import Image from 'next/image';
-import { courses } from '@/lib/mock-data';
-import { getPlaceholderImage } from '@/lib/placeholder-images';
+import { courses } from '@/shared/data/mock-data';
+import { getPlaceholderImage } from '@/shared/data/placeholder-images';
 import {
   Card,
   CardContent,
@@ -11,7 +11,6 @@ import {
   CardTitle,
 } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { PlusCircle } from 'lucide-react';
 
 export default function BrowseCoursesPage() {
   return (

@@ -2,7 +2,7 @@
   "emulators": {
     "dataconnect": {
       "dataDir": "dataconnect/.dataconnect/pgliteData",
-      "port": 9399
+      "port": 9400
     },
     "auth": {
       "port": 9099
@@ -15,6 +15,9 @@
     },
     "storage": {
       "port": 9199
+    },
+    "functions": {
+      "port": 5001
     },
     "ui": {
       "enabled": true
