@@ -8,7 +8,6 @@ import { useRouter } from "next/navigation"
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
 import { Button } from "@/components/ui/button"
-import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
 import { Badge } from "@/components/ui/badge"
 
 function OnboardingContent() {
@@ -38,11 +37,13 @@ function OnboardingContent() {
 
   const handleSave = async () => {
     if (!firebaseUser) return
-    if (!role || !department) {
-      // lightweight client validation
-      alert("Please choose a role and enter your department.")
+
+    // only require role
+    if (!role) {
+      alert("Please choose a role.")
       return
     }
+
     setSaving(true)
     try {
       const userDoc = doc(db, "users", firebaseUser.uid)
@@ -54,8 +55,8 @@ function OnboardingContent() {
           displayName: firebaseUser.displayName,
           photoURL: firebaseUser.photoURL,
           role,
-          department,
-          courses,
+          department, // optional (can be "")
+          courses, // optional (can be [])
           authProviders: firebaseUser.providerData?.map((p) => p.providerId.replace(/\.com$/, "")) || [],
           createdAt: serverTimestamp(),
           updatedAt: serverTimestamp(),
@@ -102,21 +103,37 @@ function OnboardingContent() {
 
             <div>
               <label className="block text-sm font-medium mb-1">Department</label>
-              <Input value={department} onChange={(e) => setDepartment(e.target.value)} placeholder="e.g. Computer Science" />
+              <Input
+                value={department}
+                onChange={(e) => setDepartment(e.target.value)}
+                placeholder="e.g. Computer Science"
+              />
               <p className="text-sm text-muted-foreground mt-1">Free-text department. You can refine this later.</p>
             </div>
 
             <div>
               <label className="block text-sm font-medium mb-1">Courses</label>
               <div className="flex gap-2">
-                <Input value={coursesInput} onChange={(e) => setCoursesInput(e.target.value)} onKeyDown={(e) => e.key === "Enter" && addCourseFromInput()} placeholder="Add a course and press Enter" />
+                <Input
+                  value={coursesInput}
+                  onChange={(e) => setCoursesInput(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter") {
+                      e.preventDefault()
+                      addCourseFromInput()
+                    }
+                  }}
+                  placeholder="Add a course and press Enter"
+                />
                 <Button onClick={addCourseFromInput}>Add</Button>
               </div>
               <div className="mt-3 flex flex-wrap gap-2">
                 {courses.map((c) => (
                   <Badge key={c} className="inline-flex items-center gap-2">
                     <span>{c}</span>
-                    <button onClick={() => removeCourse(c)} aria-label={`Remove ${c}`} className="text-xs opacity-80">×</button>
+                    <button onClick={() => removeCourse(c)} aria-label={`Remove ${c}`} className="text-xs opacity-80">
+                      ×
+                    </button>
                   </Badge>
                 ))}
               </div>

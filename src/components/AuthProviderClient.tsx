@@ -69,22 +69,35 @@ export const AuthProviderClient: React.FC<{ children: React.ReactNode }> = ({ ch
       }
 
       const data = snap.data() as Profile;
-      // Determine completeness
-      const isComplete = isProfileComplete(data);
-      setProfile({ ...data } as Profile);
+
+      // Recommended: normalize optional fields so UI never crashes on undefined
+      const normalized: Profile = {
+        ...data,
+        department: typeof data.department === "string" ? data.department : "",
+        courses: Array.isArray(data.courses) ? data.courses : [],
+      };
+
+      // Determine completeness (role only)
+      const isComplete = isProfileComplete(normalized);
+
+      setProfile(normalized);
       setOnboardingRequired(!isComplete);
-      return data;
+      return normalized;
     } catch (err: any) {
       // Firestore offline error (client is offline) or other transient network errors.
       // In this case, avoid forcing onboarding redirect. Leave profile null and
       // onboardingRequired false so UI can show an offline retry state instead of
       // redirecting the user to onboarding.
       const msg = err?.message || err?.code || "";
-      if (msg.toString().toLowerCase().includes("client is offline") || err?.code === 'unavailable' || err?.code === 'failed-precondition') {
+      if (
+        msg.toString().toLowerCase().includes("client is offline") ||
+        err?.code === "unavailable" ||
+        err?.code === "failed-precondition"
+      ) {
         console.warn("Firestore unavailable (offline?) - will not force onboarding:", err);
         setProfile(null);
         setOnboardingRequired(false);
-          return null;
+        return null;
       }
       // Re-throw unexpected errors so they can be observed
       throw err;
@@ -93,10 +106,7 @@ export const AuthProviderClient: React.FC<{ children: React.ReactNode }> = ({ ch
 
   function isProfileComplete(p: Profile | null | undefined) {
     if (!p) return false;
-    const hasRole = p.role === "student" || p.role === "teacher";
-    const hasDepartment = !!(p.department && p.department.toString().trim().length > 0);
-    const hasCourses = Array.isArray(p.courses) && p.courses.length > 0;
-    return hasRole && hasDepartment && hasCourses;
+    return p.role === "student" || p.role === "teacher";
   }
 
   async function refreshProfile(): Promise<Profile | null> {
@@ -110,6 +120,7 @@ export const AuthProviderClient: React.FC<{ children: React.ReactNode }> = ({ ch
   async function handleSignInWithGoogle() {
     await authService.signInWithGoogle();
   }
+
   async function handleSignOut() {
     await authService.signOutUser();
     setProfile(null);
@@ -122,7 +133,7 @@ export const AuthProviderClient: React.FC<{ children: React.ReactNode }> = ({ ch
         firebaseUser,
         profile,
         loading,
-  signInWithGoogle: handleSignInWithGoogle,
+        signInWithGoogle: handleSignInWithGoogle,
         signOut: handleSignOut,
         refreshProfile,
         onboardingRequired,
