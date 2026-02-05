@@ -1,0 +1,50 @@
+{
+    "name": "CourseWise Dev Container",
+    "image": "mcr.microsoft.com/devcontainers/universal:2",
+    "customizations": {
+        "vscode": {
+            "extensions": [
+                "dbaeumer.vscode-eslint",
+                "ms-python.python",
+                "ms-python.vscode-pylance",
+                "formulahendry.auto-close-tag",
+                "esbenp.prettier-vscode"
+            ]
+        }
+    },
+    "forwardPorts": [
+        3000,
+        4000,
+        8080,
+        9099,
+        9199,
+        8000
+    ],
+    "portsAttributes": {
+        "4000": {
+            "label": "Emulator UI",
+            "visibility": "public"
+        },
+        "9099": {
+            "label": "Auth Emulator",
+            "visibility": "public"
+        },
+        "8080": {
+            "label": "Firestore Emulator",
+            "visibility": "public"
+        },
+        "9199": {
+            "label": "Storage Emulator",
+            "visibility": "public"
+        },
+        "3000": {
+            "label": "Next.js Frontend",
+            "visibility": "public"
+        },
+        "8000": {
+            "label": "FastAPI Backend",
+            "visibility": "public"
+        }
+    },
+    "postCreateCommand": "npm install -g firebase-tools pnpm && pnpm install && pip install -r services/material-to-md/requirements.txt"
+}

@@ -24,6 +24,7 @@ package-lock.json
 # misc
 .DS_Store
 *.pem
+/misc/
 
 # debug
 npm-debug.log*
@@ -46,11 +47,24 @@ next-env.d.ts
 .env*
 !.env.local.example
 
+# secrets
+atudaimllm-16887135-f0c82-firebase-adminsdk-fbsvc-609bd62067.json
+
 # firebase
 firebase-debug.log
 firestore-debug.log
+
+
+# Playwright
+node_modules/
+/test-results/
+/playwright-report/
+/blob-report/
+/playwright/.cache/
+/playwright/.auth/
 
 # dataconnect
 dataconnect/.dataconnect
 src/dataconnect-generated/
 src/dataconnect-admin-generated/
+

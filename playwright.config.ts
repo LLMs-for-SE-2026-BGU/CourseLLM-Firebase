@@ -5,7 +5,8 @@ export default defineConfig({
   timeout: 30_000,
   expect: { timeout: 5000 },
   fullyParallel: false,
-  reporter: 'html',
+  reporter: [['html', { outputFolder: 'misc/playwright-report' }]],
+  outputDir: 'misc/test-results',
   use: {
     baseURL: 'http://localhost:9002',
     headless: true,
@@ -19,8 +20,13 @@ export default defineConfig({
     },
   ],
   webServer: {
-    command: 'npm run dev',
+    command: 'pnpm run dev',
     port: 9002,
     reuseExistingServer: !process.env.CI,
+    env: {
+      ...process.env,
+      ENABLE_TEST_AUTH: 'true',
+      FIRESTORE_EMULATOR_HOST: 'localhost:8080', 
+    },
   },
 });
